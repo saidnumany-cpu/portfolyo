@@ -416,8 +416,6 @@ html.intro-ready body::after { display: none; }
   .pcard.feat.hide { display: none; }
   .more { border-top: 0; margin-top: 0; padding-top: 4px; }
   .more-head { display: none; }
-  .pcard.feat .pc-img { aspect-ratio: 1; }
-  .pcard.feat .pc-img img { object-fit: contain; }
   .pcard.feat .pc-t { font-size: 18px; }
 }
 
