@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS-X — 3D mockup · voidbysaid</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Nexus-X ilaç kutusu ve şişesinin etkileşimli 3D mockup’ı — Konsept Evren projesi.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klinik, soğuk, kontrollü — bir laboratuvar vitrin ışığı
+   IDEA: kontrol düğümündeki inceleme masası; ürün ışık altında döner
+   PICTURE: tam ekran 3D sahne, kutu + şişe, gerçek SolidWorks ölçüleri
+   COLOUR/TYPE: #1D1D1B zemin, #BF529F magenta vurgu; Rajdhani + Space Mono
+   LAYOUT: sahne tüm ekran; üstte ince başlık şeridi, altta kontrol rafı */
+:root{color-scheme:dark;--bg:#111214;--ink:#f2f2f0;--mut:#9ca09e;--mag:#BF529F;--line:#2a2b2e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rajdhani,system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>(function(){var h=document.documentElement;try{if(window.self!==window.top)h.classList.add("embed")}catch(e){h.classList.add("embed")}if(/[?&]lang=en/.test(location.search))h.lang="en"})();</script>
+<style>
+.embed .top,.embed .hint,.embed #bgs,.embed #shot{display:none}.embed .dock{gap:4px;padding:4px;width:max-content;max-width:calc(100vw - 16px);bottom:8px;flex-wrap:nowrap}.embed .grp{flex-wrap:nowrap}.embed .dock button{min-height:34px;padding:0 10px;font-size:14px}
+@media(max-width:700px){.embed #show,.embed #views [data-v=top]{display:none}}
+@media(max-width:420px){.embed #views [data-v=label]{display:none}.embed .dock button{padding:0 9px;font-size:13px}}
+@media(max-width:700px){.embed .grp+.grp{border-left:1px solid var(--line);padding-left:6px}}
+.top{position:fixed;inset:0 0 auto 0;display:flex;align-items:center;gap:16px;padding:12px max(3vw,14px);background:linear-gradient(#111214f0,#11121400);z-index:3;pointer-events:none}
+.top h1{margin:0;font-weight:700;font-size:clamp(22px,3vw,32px);line-height:1.05;letter-spacing:.01em}
+.top h1 b{color:var(--mag);font-weight:700}
+.top p{margin:0;color:var(--mut);font:13px/1.4 "Space Mono",monospace}
+.top .bar{width:3px;align-self:stretch;background:var(--mag)}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%!important;height:100%!important}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:2;color:var(--mut);font:14px "Space Mono",monospace;pointer-events:none}
+</style>
+<header class="top">
+  <span class="bar"></span>
+  <div>
+    <h1><b>NEXUS-X</b> ambalaj mockup'ı</h1>
+    <p>Kutu 5,1×5,1×9,8 cm · Şişe Ø4,9×9,55 cm · Etiket 14×6 cm</p>
+  </div>
+</header>
+<div id="stage"></div>
+<div id="load">Dokular yükleniyor… <span id="pct">0</span>%</div>
+
+<style>
+.dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#17181bdd;backdrop-filter:blur(10px);width:min(960px,calc(100vw - 24px))}
+.grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center}
+.grp+.grp{border-left:1px solid var(--line);padding-left:8px}
+.dock button{min-height:40px;padding:0 13px;border-radius:9px;border:1px solid transparent;background:#232428;color:var(--ink);font:600 15px Rajdhani,sans-serif;cursor:pointer}
+.dock button:hover{border-color:#44464b}
+.dock button[aria-pressed=true]{background:var(--mag);color:#111}
+.dock button:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.sw{width:22px;height:22px;border-radius:50%;display:inline-block;vertical-align:middle;border:1px solid #fff4}
+.dock button.icon{padding:0 10px}
+.hint{position:fixed;right:max(3vw,14px);top:76px;z-index:3;color:var(--mut);font:12px "Space Mono",monospace;text-align:right;pointer-events:none}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:4;background:#232428;border:1px solid var(--line);padding:8px 14px;border-radius:10px;font:600 15px Rajdhani;opacity:0;transition:opacity .25s}
+.toast.on{opacity:1}
+@media(max-width:600px){.grp+.grp{border-left:0;padding-left:0}.hint{display:none}.top p{font-size:12px}}
+</style>
+<div class="hint">sürükle: döndür · tekerlek: yakınlaş · sağ tık: kaydır</div>
+<div class="toast" id="toast"></div>
+<nav class="dock" aria-label="Görünüm kontrolleri">
+  <div class="grp" id="views">
+    <button data-v="hero" aria-pressed="true">Üç çeyrek</button>
+    <button data-v="front" aria-pressed="false">Ön</button>
+    <button data-v="label" aria-pressed="false">Etiket yakın</button>
+    <button data-v="top" aria-pressed="false">Üstten</button>
+  </div>
+  <div class="grp" id="show">
+    <button data-s="both" aria-pressed="true">İkisi</button>
+    <button data-s="box" aria-pressed="false">Kutu</button>
+    <button data-s="bottle" aria-pressed="false">Şişe</button>
+  </div>
+  <div class="grp" id="bgs">
+    <button class="icon" data-bg="#111214" aria-pressed="true" title="Siyah stüdyo" aria-label="Siyah stüdyo"><span class="sw" style="background:#111214"></span></button>
+    <button class="icon" data-bg="#BF529F" aria-pressed="false" title="Magenta" aria-label="Magenta zemin"><span class="sw" style="background:#BF529F"></span></button>
+    <button class="icon" data-bg="#d9dadc" aria-pressed="false" title="Açık gri" aria-label="Açık gri zemin"><span class="sw" style="background:#d9dadc"></span></button>
+  </div>
+  <div class="grp">
+    <button id="spin" aria-pressed="false">Döndür</button>
+    <button id="shot">PNG indir</button>
+  </div>
+</nav>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+{
+const EN=document.documentElement.lang==='en';
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+scene.background=new THREE.Color('#111214');
+scene.fog=new THREE.Fog('#111214',420,900);
+
+const camera=new THREE.PerspectiveCamera(30,1,1,3000);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.minDistance=70;controls.maxDistance=700;controls.maxPolarAngle=Math.PI*0.495;
+
+// ışıklar
+scene.add(new THREE.HemisphereLight('#ffffff','#202024',0.35));
+const key=new THREE.DirectionalLight('#ffffff',2.1);
+key.position.set(-160,260,180);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:10,far:800});
+key.shadow.radius=6;key.shadow.bias=-0.0004;scene.add(key);
+const rim=new THREE.DirectionalLight('#ff7ac8',1.3);rim.position.set(180,120,-220);scene.add(rim);
+const fill=new THREE.DirectionalLight('#cfe6ff',0.5);fill.position.set(220,80,160);scene.add(fill);
+
+// zemin
+const floorMat=new THREE.MeshStandardMaterial({color:'#141416',roughness:0.42,metalness:0});
+const floor=new THREE.Mesh(new THREE.CircleGeometry(900,96),floorMat);
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+// doku yükleme
+const mgr=new THREE.LoadingManager();
+mgr.onProgress=(u,l,t)=>{document.getElementById('pct').textContent=Math.round(l/t*100)};
+mgr.onLoad=()=>{document.getElementById('load').remove()};
+const tl=new THREE.TextureLoader(mgr);
+const maxAniso=renderer.capabilities.getMaxAnisotropy();
+const tex=n=>{const t=tl.load('tex/'+n+'.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;return t};
+
+// ---------- KUTU (mm) ----------
+const box=new THREE.Group();
+// kâğıt dokusu: tekrarlayan gri gürültü (bump + pürüzlülük)
+const grain=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const d=g.createImageData(256,256);
+  for(let i=0;i<d.data.length;i+=4){const v=118+Math.random()*28+(Math.random()<0.02?40:0);d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
+  g.putImageData(d,0,0);g.globalAlpha=0.08;g.strokeStyle='#fff';for(let k=0;k<90;k++){g.beginPath();const x=Math.random()*256,y=Math.random()*256;g.moveTo(x,y);g.lineTo(x+Math.random()*30-15,y+Math.random()*6-3);g.stroke()}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,9);return t})();
+const il=new THREE.ImageLoader(mgr);
+// yüz dokusu: baskı + kenarlarda kartonun beyaz özü (kat/kesim aşınması)
+function face(name,mat){
+  il.load('tex/'+name+'.webp',img=>{
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);
+    const pxmm=img.width/51;
+    // hafif baskı dokusu
+    g.globalCompositeOperation='overlay';g.globalAlpha=0.05;
+    for(let y=0;y<c.height;y+=256)for(let x=0;x<c.width;x+=256)g.drawImage(grain.image,x,y);
+    g.globalCompositeOperation='source-over';g.globalAlpha=1;
+    // kenar aşınması: düzensiz açık renkli ince çizgiler
+    const edge=(x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/3);
+      for(let i=0;i<n;i++){const t=i/n,t2=(i+1)/n,a=Math.random();
+        const w=(0.15+Math.random()*0.35)*pxmm;g.lineWidth=w;
+        g.strokeStyle=`rgba(232,229,222,${a<0.55?0.10+Math.random()*0.18:a<0.9?0.32+Math.random()*0.25:0.7})`;
+        g.beginPath();g.moveTo(x0+(x1-x0)*t,y0+(y1-y0)*t);g.lineTo(x0+(x1-x0)*t2,y0+(y1-y0)*t2);g.stroke()}};
+    const W=c.width,H=c.height,o=0.5;
+    edge(o,o,W-o,o);edge(W-o,o,W-o,H-o);edge(W-o,H-o,o,H-o);edge(o,H-o,o,o);
+    // köşelerde biraz daha belirgin aşınma
+    g.fillStyle='rgba(235,232,226,.35)';for(const[x,y]of[[0,0],[W,0],[0,H],[W,H]]){g.beginPath();g.arc(x,y,0.7*pxmm,0,Math.PI*2);g.fill()}
+    const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=maxAniso;
+    mat.map=tx;mat.color.set('#ffffff');mat.needsUpdate=true;});
+  return mat}
+const cardMat=n=>face(n,new THREE.MeshPhysicalMaterial({color:'#1d1d1b',roughness:0.62,roughnessMap:grain,bumpMap:grain,bumpScale:0.015,
+  clearcoat:0.35,clearcoatRoughness:0.45,sheen:0.2,sheenRoughness:0.8,sheenColor:new THREE.Color('#ffffff')}));
+// BoxGeometry yüz sırası: +x, -x, +y, -y, +z, -z  — 0,6 mm yuvarlatılmış kat kenarları
+const mats=[cardMat('yan2'),cardMat('yan1'),cardMat('ust'),cardMat('alt'),cardMat('on'),cardMat('arka')];
+const bm=new THREE.Mesh(new RoundedBoxGeometry(51.4,98.4,51.4,4,0.7),mats);
+bm.position.y=49.2;bm.castShadow=true;bm.receiveShadow=true;box.add(bm);
+// üst kapak dili: ön üst kenarda ince yarık ve kapağın hafif kalkıklığı
+const slitMat=new THREE.MeshBasicMaterial({color:'#050506'});
+const slit=new THREE.Mesh(new THREE.BoxGeometry(48.6,0.32,0.4),slitMat);slit.position.set(0,98.05,25.55);box.add(slit);
+const lip=new THREE.Mesh(new RoundedBoxGeometry(50.6,0.5,50.2,2,0.22),cardMat('ust'));
+lip.position.set(0,98.55,0.25);lip.rotation.x=-0.006;lip.castShadow=true;box.add(lip);
+// zemine temas gölgesi
+const ao=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  const r=g.createRadialGradient(64,64,10,64,64,64);r.addColorStop(0,'rgba(0,0,0,.55)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const aoBox=new THREE.Mesh(new THREE.PlaneGeometry(78,78),new THREE.MeshBasicMaterial({map:ao,transparent:true,depthWrite:false}));
+aoBox.rotation.x=-Math.PI/2;aoBox.position.y=0.05;box.add(aoBox);
+box.position.set(-40,0,-6);box.rotation.y=0.42;scene.add(box);
+
+// ---------- ŞİŞE (mm, SolidWorks profili) ----------
+const bottle=new THREE.Group();
+const prof=[[0,1.4],[17,1.1],[21.2,0.5],[23.2,1.3],[24.3,2.8],[24.5,4],[24.5,69],[24.2,70.6],[23.2,72.2],[21.4,73.7],[19.2,74.9],[17.6,75.8],[16.9,76.6],[16.5,77.4],[16.5,81.5]]
+  .map(([r,y])=>new THREE.Vector2(r,y));
+const glass=new THREE.MeshPhysicalMaterial({color:'#f4fbfd',roughness:0.05,transmission:1,thickness:0.75,ior:1.5,clearcoat:1,clearcoatRoughness:0.12,side:THREE.DoubleSide,envMapIntensity:0.55});
+const gb=new THREE.Mesh(new THREE.LatheGeometry(prof,128),glass);gb.castShadow=true;bottle.add(gb);
+// sıvı: iç profil (et kalınlığı 0,75 mm), omza kadar dolu — magenta ışımalı NEXUS-X çözeltisi
+const liqProf=[[0,1.9],[20.4,1.7],[22.6,2.8],[23.6,4.4],[23.72,69],[23.4,70.5],[22.5,71.8],[21.4,72.6],[0,72.6]].map(([r,y])=>new THREE.Vector2(r,y));
+// cam (transmission) yalnızca opak nesneleri kırar: sıvı opak ama ışıyan bir malzeme
+const liqMat=new THREE.MeshPhysicalMaterial({color:'#BF529F',roughness:0.22,metalness:0,emissive:'#7A2163',emissiveIntensity:0.55,clearcoat:1,clearcoatRoughness:0.08,sheen:0.6,sheenColor:new THREE.Color('#ffd1ef')});
+const liquid=new THREE.Mesh(new THREE.LatheGeometry(liqProf,128),liqMat);liquid.renderOrder=1;bottle.add(liquid);
+// yüzey: hafif menisküs halkası
+const men=new THREE.Mesh(new THREE.TorusGeometry(21.2,0.55,10,128),new THREE.MeshPhysicalMaterial({color:'#ffc9ec',emissive:'#d45bb0',emissiveIntensity:0.9,roughness:0.05}));
+men.rotation.x=Math.PI/2;men.position.y=72.45;bottle.add(men);
+// içeriden hafif ışık: sıvı cam içinde parlıyormuş gibi
+const glow=new THREE.PointLight('#ff6fc8',900,140,2);glow.position.set(0,40,0);bottle.add(glow);
+// etiket: 140 mm / çevre 153,94 mm
+const circ=Math.PI*49, L=140/circ*Math.PI*2;
+const lt=tex('etiket');
+const label=new THREE.Mesh(new THREE.CylinderGeometry(24.62,24.62,60,160,1,true,-L/2,L),
+  new THREE.MeshPhysicalMaterial({map:lt,roughness:0.42,clearcoat:0.35,clearcoatRoughness:0.35}));
+label.position.y=6.5+30;label.castShadow=true;bottle.add(label);
+// kapak: Ø41,1 × 14,5, 80 tırtıl
+const capShape=new THREE.Shape();
+const N=80;for(let i=0;i<=N*2;i++){const a=i/(N*2)*Math.PI*2,r=i%2?20.1:20.55;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?capShape.lineTo(x,y):capShape.moveTo(x,y)}
+const capGeo=new THREE.ExtrudeGeometry(capShape,{depth:13.3,bevelEnabled:true,bevelThickness:0.6,bevelSize:0.5,bevelSegments:3,curveSegments:2});
+capGeo.rotateX(-Math.PI/2);
+const capMat=new THREE.MeshPhysicalMaterial({color:'#1D1D1B',roughness:0.5,clearcoat:0.3,clearcoatRoughness:0.6});
+const cap=new THREE.Mesh(capGeo,capMat);cap.position.y=81+0.6;cap.castShadow=true;bottle.add(cap);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(17.2,0.45,8,96),new THREE.MeshStandardMaterial({color:'#BF529F',roughness:0.4}));
+ring.rotation.x=Math.PI/2;ring.position.y=81+14.5+0.05;bottle.add(ring);
+const aoB=new THREE.Mesh(new THREE.PlaneGeometry(70,70),new THREE.MeshBasicMaterial({map:ao,transparent:true,depthWrite:false}));aoB.rotation.x=-Math.PI/2;aoB.position.y=0.05;bottle.add(aoB);
+bottle.position.set(34,0,24);bottle.rotation.y=0;scene.add(bottle);
+
+// ---------- görünümler ----------
+const V={
+  hero:{p:[55,118,330],t:[-2,46,0]},
+  front:{p:[0,50,340],t:[-2,47,0]},
+  label:{p:[74,58,190],t:[34,38,24]},
+  top:{p:[30,330,120],t:[0,30,0]}
+};
+let anim=null;
+function go(name,instant){
+  const v=V[name];const from=camera.position.clone(),ft=controls.target.clone();
+  const to=new THREE.Vector3(...v.p),tt=new THREE.Vector3(...v.t);
+  if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches){camera.position.copy(to);controls.target.copy(tt);return}
+  const t0=performance.now();anim=now=>{const k=Math.min(1,(now-t0)/900),e=1-Math.pow(1-k,3);
+    camera.position.lerpVectors(from,to,e);controls.target.lerpVectors(ft,tt,e);if(k>=1)anim=null};
+}
+function press(group,btn){for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',b===btn)}
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press(e.currentTarget,b);go(b.dataset.v)});
+document.getElementById('show').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press(e.currentTarget,b);
+  const s=b.dataset.s;box.visible=s!=='bottle';bottle.visible=s!=='box';
+  if(s==='box'){box.position.set(0,0,0)}else{box.position.set(-40,0,-6)}
+  if(s==='bottle'){bottle.position.set(0,0,0)}else{bottle.position.set(34,0,24)}
+  V.label.t=s==='bottle'?[0,38,0]:[34,38,24];V.label.p=s==='bottle'?[40,58,165]:[74,58,190];
+});
+document.getElementById('bgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press(e.currentTarget,b);
+  const c=new THREE.Color(b.dataset.bg);scene.background=c;scene.fog.color=c;
+  floorMat.color=c.clone().multiplyScalar(b.dataset.bg==='#d9dadc'?0.92:1.15);
+  document.body.style.background=b.dataset.bg;});
+const spinBtn=document.getElementById('spin');
+spinBtn.addEventListener('click',()=>{controls.autoRotate=!controls.autoRotate;spinBtn.setAttribute('aria-pressed',controls.autoRotate)});
+controls.autoRotateSpeed=1.2;
+
+// PNG indirme
+const toast=document.getElementById('toast');
+const say=t=>{toast.textContent=t;toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),2200)};
+document.getElementById('shot').addEventListener('click',()=>{
+  renderer.render(scene,camera);
+  renderer.domElement.toBlob(blob=>{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='NEXUS-X_mockup.png';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say(EN?'PNG saved':'PNG kaydedildi')},'image/png');
+});
+// İngilizce etiketler
+if(EN){const T={'Üç çeyrek':'Three-quarter','Ön':'Front','Etiket yakın':'Label close-up','Üstten':'Top','İkisi':'Both','Kutu':'Box','Şişe':'Bottle','Döndür':'Rotate','PNG indir':'Download PNG'};
+  for(const b of document.querySelectorAll('.dock button'))if(T[b.textContent.trim()])b.textContent=T[b.textContent.trim()];
+  document.querySelector('.top h1').innerHTML='<b>NEXUS-X</b> packaging mockup';
+  document.querySelector('.top p').textContent='Box 5.1×5.1×9.8 cm · Bottle Ø4.9×9.55 cm · Label 14×6 cm';
+  document.querySelector('.hint').textContent='drag: rotate · scroll: zoom · right-click: pan';
+  document.getElementById('load').firstChild.textContent='Loading textures… ';}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+  camera.fov=w<600?42:30;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+if(document.documentElement.classList.contains('embed')){for(const k in V){const v=V[k];const t=new THREE.Vector3(...v.t),q=new THREE.Vector3(...v.p);v.p=t.clone().add(q.sub(t).multiplyScalar(1.18)).toArray()}controls.autoRotate=true;controls.autoRotateSpeed=0.6;spinBtn.setAttribute('aria-pressed','true');controls.addEventListener('start',()=>{controls.autoRotate=false;spinBtn.setAttribute('aria-pressed','false')},{once:true})}
+go('hero',true);
+renderer.setAnimationLoop(now=>{if(anim)anim(now);controls.update();renderer.render(scene,camera)});
+}
+</script>
+</body>
+</html>
