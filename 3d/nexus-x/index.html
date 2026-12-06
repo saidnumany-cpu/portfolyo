@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rajdhani,syste
 <body>
 <script>(function(){var h=document.documentElement;try{if(window.self!==window.top)h.classList.add("embed")}catch(e){h.classList.add("embed")}if(/[?&]lang=en/.test(location.search))h.lang="en"})();</script>
 <style>
-.embed .top,.embed .hint,.embed #bgs,.embed #shot{display:none}.embed .dock{gap:4px;padding:4px;width:max-content;max-width:calc(100vw - 16px);bottom:8px;flex-wrap:nowrap}.embed .grp{flex-wrap:nowrap}.embed .dock button{min-height:34px;padding:0 10px;font-size:14px}
+.embed .top,.embed .hint,.embed .dock{display:none}.embed .dock{gap:4px;padding:4px;width:max-content;max-width:calc(100vw - 16px);bottom:8px;flex-wrap:nowrap}.embed .grp{flex-wrap:nowrap}.embed .dock button{min-height:34px;padding:0 10px;font-size:14px}
 @media(max-width:700px){.embed #show,.embed #views [data-v=top]{display:none}}
 @media(max-width:420px){.embed #views [data-v=label]{display:none}.embed .dock button{padding:0 9px;font-size:13px}}
 @media(max-width:700px){.embed .grp+.grp{border-left:1px solid var(--line);padding-left:6px}}
@@ -269,9 +269,19 @@ if(EN){const T={'Üç çeyrek':'Three-quarter','Ön':'Front','Etiket yakın':'La
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
   camera.fov=w<600?42:30;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
-if(document.documentElement.classList.contains('embed')){for(const k in V){const v=V[k];const t=new THREE.Vector3(...v.t),q=new THREE.Vector3(...v.p);v.p=t.clone().add(q.sub(t).multiplyScalar(1.18)).toArray()}controls.autoRotate=true;controls.autoRotateSpeed=0.6;spinBtn.setAttribute('aria-pressed','true');controls.addEventListener('start',()=>{controls.autoRotate=false;spinBtn.setAttribute('aria-pressed','false')},{once:true})}
+const EMBED=document.documentElement.classList.contains('embed');
+let turn=null;
+if(EMBED){
+  // sitede: kontroller yok; kutu ve şişe kendi ekseninde döner, kamera parmak/fareyle oynatılır
+  for(const k in V){const v=V[k];const t=new THREE.Vector3(...v.t),q=new THREE.Vector3(...v.p);v.p=t.clone().add(q.sub(t).multiplyScalar(1.18)).toArray()}
+  turn=new THREE.Group();scene.add(turn);turn.add(box,bottle);
+  controls.enablePan=false;controls.enableZoom=false;controls.rotateSpeed=0.7;
+  controls.minPolarAngle=0.25;controls.maxPolarAngle=Math.PI*0.48;
+}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let last=performance.now();
 go('hero',true);
-renderer.setAnimationLoop(now=>{if(anim)anim(now);controls.update();renderer.render(scene,camera)});
+renderer.setAnimationLoop(now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;if(turn&&!still)turn.rotation.y+=dt*0.35;if(anim)anim(now);controls.update();renderer.render(scene,camera)});
 }
 </script>
 </body>
