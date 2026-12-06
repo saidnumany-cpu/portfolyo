@@ -439,3 +439,4 @@ html.intro-ready body::after { display: none; }
 .m3d iframe { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 620px; border: 0; border-radius: 4px; background: #111214; box-shadow: 0 10px 28px var(--shadow); }
 .m3d figcaption a { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 700px) { .m3d iframe { aspect-ratio: 4 / 5; } }
+.p-vis.dzc figure.card img { max-height: 520px; box-shadow: 0 10px 28px var(--shadow); }
