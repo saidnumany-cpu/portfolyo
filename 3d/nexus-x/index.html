@@ -78,7 +78,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rajdhani,syste
     <button data-s="bottle" aria-pressed="false">Şişe</button>
   </div>
   <div class="grp" id="bgs">
-    <button class="icon" data-bg="#111214" aria-pressed="true" title="Siyah stüdyo" aria-label="Siyah stüdyo"><span class="sw" style="background:#111214"></span></button>
+    <button class="icon" data-bg="city" aria-pressed="true" title="Neon şehir" aria-label="Neon şehir"><span class="sw" style="background:linear-gradient(#2a0f3a,#ff3fa4 70%,#24e3ff)"></span></button>
+    <button class="icon" data-bg="#111214" aria-pressed="false" title="Siyah stüdyo" aria-label="Siyah stüdyo"><span class="sw" style="background:#111214"></span></button>
     <button class="icon" data-bg="#BF529F" aria-pressed="false" title="Magenta" aria-label="Magenta zemin"><span class="sw" style="background:#BF529F"></span></button>
     <button class="icon" data-bg="#d9dadc" aria-pressed="false" title="Açık gri" aria-label="Açık gri zemin"><span class="sw" style="background:#d9dadc"></span></button>
   </div>
@@ -112,7 +113,7 @@ scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 scene.background=new THREE.Color('#111214');
 scene.fog=new THREE.Fog('#111214',420,900);
 
-const camera=new THREE.PerspectiveCamera(30,1,1,3000);
+const camera=new THREE.PerspectiveCamera(30,1,1,5000);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.minDistance=70;controls.maxDistance=700;controls.maxPolarAngle=Math.PI*0.495;
 
@@ -125,10 +126,90 @@ key.shadow.radius=6;key.shadow.bias=-0.0004;scene.add(key);
 const rim=new THREE.DirectionalLight('#ff7ac8',1.3);rim.position.set(180,120,-220);scene.add(rim);
 const fill=new THREE.DirectionalLight('#cfe6ff',0.5);fill.position.set(220,80,160);scene.add(fill);
 
-// zemin
-const floorMat=new THREE.MeshStandardMaterial({color:'#141416',roughness:0.42,metalness:0});
-const floor=new THREE.Mesh(new THREE.CircleGeometry(900,96),floorMat);
+// zemin: ıslak asfalt (stüdyo modunda düz koyu)
+const puddle=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+  g.fillStyle='#8a8a8a';g.fillRect(0,0,512,512);
+  for(let i=0;i<60;i++){const x=Math.random()*512,y=Math.random()*512,r=20+Math.random()*90;const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,'rgba(10,10,10,.95)');gr.addColorStop(.7,'rgba(30,30,30,.6)');gr.addColorStop(1,'rgba(138,138,138,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+  const d=g.getImageData(0,0,512,512);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*26;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n}g.putImageData(d,0,0);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);return t})();
+const floorMat=new THREE.MeshStandardMaterial({color:'#0c0b12',roughness:1,roughnessMap:puddle,metalness:0.35,envMapIntensity:1.6});
+const floor=new THREE.Mesh(new THREE.CircleGeometry(1500,128),floorMat);
 floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+// ---------- NEON ŞEHİR ARKA PLANI ----------
+const city=new THREE.Group();scene.add(city);
+const skyline=(()=>{
+  const W=4096,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const HZ=800; // ufuk çizgisi (dokuda)
+  const sky=g.createLinearGradient(0,0,0,HZ);sky.addColorStop(0,'#05040b');sky.addColorStop(.55,'#160a24');sky.addColorStop(.85,'#3a1040');sky.addColorStop(1,'#7a1d5e');
+  g.fillStyle=sky;g.fillRect(0,0,W,HZ);g.fillStyle='#07060c';g.fillRect(0,HZ,W,H-HZ);
+  // ufuk pusu
+  const haze=g.createLinearGradient(0,HZ-420,0,HZ+40);haze.addColorStop(0,'rgba(255,63,164,0)');haze.addColorStop(.75,'rgba(255,63,164,.5)');haze.addColorStop(1,'rgba(36,227,255,.12)');
+  g.fillStyle=haze;g.fillRect(0,HZ-420,W,460);
+  const R=(a,b)=>a+Math.random()*(b-a);
+  const winCols=['#ffd7a0','#9ff3ff','#ff8fd0','#ffffff'];
+  function layer(base,hMin,hMax,wMin,wMax,density,alpha){
+    let x=0;while(x<W){const w=R(wMin,wMax),h=R(hMin,hMax),y=HZ-h;
+      g.fillStyle=base;g.fillRect(x,y,w,h+2);
+      // tepe detayı: anten / basamak
+      if(Math.random()<.35){g.fillRect(x+w*.4,y-R(10,60),2,60)}
+      if(Math.random()<.3){g.fillRect(x+w*.15,y-R(8,30),w*.5,30)}
+      // pencereler
+      for(let wy=y+8;wy<HZ-6;wy+=9)for(let wx=x+5;wx<x+w-5;wx+=7){if(Math.random()<density){g.globalAlpha=alpha*R(.35,1);g.fillStyle=winCols[(Math.random()*winCols.length)|0];g.fillRect(wx,wy,3,4)}}
+      g.globalAlpha=1;x+=w+R(0,8)}
+  }
+  layer('#1f1333',260,640,60,170,.06,.55);   // uzak bloklar
+  layer('#0e0918',120,430,40,130,.11,.85);    // yakın bloklar
+  // neon tabelalar
+  const signs=['制限区域','承認','軌道運行','DZC-81','合成','NEXUS-X','システム','警告','HASAT','ネクサス'];
+  g.textAlign='center';g.textBaseline='middle';
+  for(let i=0;i<22;i++){
+    const x=R(30,W-30),col=Math.random()<.55?'#ff3fa4':'#24e3ff',t=signs[(Math.random()*signs.length)|0];
+    const vertical=/[^\x00-\x7F]/.test(t)&&Math.random()<.7, sz=R(13,22), y=R(HZ-380,HZ-90);
+    g.save();g.shadowColor=col;g.shadowBlur=22;g.fillStyle=col;g.font=`700 ${sz}px "Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif`;
+    if(vertical){const chars=[...t];g.fillStyle='rgba(10,6,16,.85)';g.shadowBlur=0;g.fillRect(x-sz*.7,y-sz*.8,sz*1.4,sz*1.1*chars.length+sz*.4);
+      g.shadowBlur=22;g.strokeStyle=col;g.lineWidth=2;g.strokeRect(x-sz*.7,y-sz*.8,sz*1.4,sz*1.1*chars.length+sz*.4);g.fillStyle=col;
+      chars.forEach((ch,k)=>g.fillText(ch,x,y+k*sz*1.1))}
+    else{g.fillText(t,x,y);g.shadowBlur=0}
+    g.restore()}
+  // neon şeritler (çatı hatları)
+  for(let i=0;i<18;i++){const col=Math.random()<.5?'#ff3fa4':'#24e3ff';g.save();g.shadowColor=col;g.shadowBlur=14;g.fillStyle=col;g.fillRect(R(0,W),R(HZ-300,HZ-30),R(30,110),2);g.restore()}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=THREE.RepeatWrapping;t.repeat.x=-2;return t})();
+// arka plan silindiri (dokunun ufku y=0 çizgisine oturur)
+const CYL_R=1500,CYL_H=1100,HZF=800/1024;
+const cyl=new THREE.Mesh(new THREE.CylinderGeometry(CYL_R,CYL_R,CYL_H,96,1,true),new THREE.MeshBasicMaterial({map:skyline,side:THREE.BackSide,fog:false}));
+cyl.position.y=CYL_H/2-CYL_H*(1-HZF);city.add(cyl);
+// kubbe (gökyüzünün üstü)
+const dome=new THREE.Mesh(new THREE.SphereGeometry(CYL_R,48,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:'#05040b',side:THREE.BackSide,fog:false}));
+dome.position.y=cyl.position.y+CYL_H/2-1;city.add(dome);
+// zemin ızgarası
+const grid=new THREE.GridHelper(3000,150,'#24e3ff','#ff3fa4');grid.material.transparent=true;grid.material.opacity=0.07;grid.position.y=0.03;city.add(grid);
+// yağmur
+const RAIN=900,rainPos=new Float32Array(RAIN*6),rainSpd=new Float32Array(RAIN);
+for(let i=0;i<RAIN;i++){const x=(Math.random()-.5)*520,z=(Math.random()-.5)*520,y=Math.random()*320;rainSpd[i]=220+Math.random()*120;
+  rainPos.set([x,y,z,x+0.6,y+7,z],i*6)}
+const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:'#b9c8ff',transparent:true,opacity:0.22,fog:true}));city.add(rain);
+function stepRain(dt){const a=rainGeo.attributes.position.array;for(let i=0;i<RAIN;i++){const o=i*6,d=rainSpd[i]*dt;a[o+1]-=d;a[o+4]-=d;
+  if(a[o+1]<0){const y=300+Math.random()*30;a[o+1]=y;a[o+4]=y+7}}rainGeo.attributes.position.needsUpdate=true}
+// neon kenar ışıkları
+const neonM=new THREE.DirectionalLight('#ff3fa4',1.6);neonM.position.set(-240,90,-160);city.add(neonM);
+const neonC=new THREE.DirectionalLight('#24e3ff',1.1);neonC.position.set(260,70,-120);city.add(neonC);
+// şehir yansımaları için ortam haritası
+const envScene=new THREE.Scene();envScene.add(cyl.clone());envScene.add(dome.clone());
+envScene.add(new THREE.Mesh(new THREE.CircleGeometry(1500,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#0a0812'})));
+const studioEnv=scene.environment, cityEnv=pmrem.fromScene(envScene,0.02).texture;
+function setMode(m){
+  const isCity=m==='city';city.visible=isCity;
+  scene.environment=isCity?cityEnv:studioEnv;
+  key.intensity=isCity?1.5:2.1;rim.intensity=isCity?0.6:1.3;
+  if(isCity){scene.background=new THREE.Color('#07060c');scene.fog.color.set('#120a1c');scene.fog.near=380;scene.fog.far=1500;
+    floorMat.color.set('#0c0b12');floorMat.roughness=1;floorMat.roughnessMap=puddle;floorMat.metalness=0.35;document.body.style.background='#07060c'}
+  else{const c=new THREE.Color(m);scene.background=c;scene.fog.color.copy(c);scene.fog.near=420;scene.fog.far=900;
+    floorMat.roughnessMap=null;floorMat.roughness=0.42;floorMat.metalness=0;floorMat.color=c.clone().multiplyScalar(m==='#d9dadc'?0.92:1.15);document.body.style.background=m}
+  floorMat.needsUpdate=true}
+setMode('city');
 
 // doku yükleme
 const mgr=new THREE.LoadingManager();
@@ -222,7 +303,7 @@ bottle.position.set(34,0,24);bottle.rotation.y=0;scene.add(bottle);
 
 // ---------- görünümler ----------
 const V={
-  hero:{p:[55,118,330],t:[-2,46,0]},
+  hero:{p:[55,96,335],t:[-2,48,0]},
   front:{p:[0,50,340],t:[-2,47,0]},
   label:{p:[74,58,190],t:[34,38,24]},
   top:{p:[30,330,120],t:[0,30,0]}
@@ -244,9 +325,7 @@ document.getElementById('show').addEventListener('click',e=>{const b=e.target.cl
   V.label.t=s==='bottle'?[0,38,0]:[34,38,24];V.label.p=s==='bottle'?[40,58,165]:[74,58,190];
 });
 document.getElementById('bgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press(e.currentTarget,b);
-  const c=new THREE.Color(b.dataset.bg);scene.background=c;scene.fog.color=c;
-  floorMat.color=c.clone().multiplyScalar(b.dataset.bg==='#d9dadc'?0.92:1.15);
-  document.body.style.background=b.dataset.bg;});
+  setMode(b.dataset.bg);});
 const spinBtn=document.getElementById('spin');
 spinBtn.addEventListener('click',()=>{controls.autoRotate=!controls.autoRotate;spinBtn.setAttribute('aria-pressed',controls.autoRotate)});
 controls.autoRotateSpeed=1.2;
@@ -281,7 +360,7 @@ if(EMBED){
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let last=performance.now();
 go('hero',true);
-renderer.setAnimationLoop(now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;if(turn&&!still)turn.rotation.y+=dt*0.35;if(anim)anim(now);controls.update();renderer.render(scene,camera)});
+renderer.setAnimationLoop(now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;if(turn&&!still)turn.rotation.y+=dt*0.35;if(city.visible&&!still)stepRain(dt);if(anim)anim(now);controls.update();renderer.render(scene,camera)});
 }
 </script>
 </body>
