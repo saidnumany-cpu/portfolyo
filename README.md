@@ -14,6 +14,7 @@ Herhangi bir derleme adımı yok; düz HTML, CSS ve JavaScript. Vercel'e bağlan
 - `style.css` — tasarım sistemi ve duyarlı (mobil uyumlu) düzen
 - `main.js` — menü, kategori filtresi, görsel büyütme, kaydırma animasyonları
 - `img/` — WebP formatında çalışma görselleri
+- `3d/nexus-x/` — Nexus-X kutusu ve şişesinin etkileşimli 3D mockup'ı (Three.js). Konsept Evren sayfasına iframe ile gömülü; `?lang=en` İngilizce etiketleri açar. Dokular `3d/nexus-x/tex/` içinde, baskı PDF'lerinden kırpıldı
 
 ## Lokal önizleme
 
