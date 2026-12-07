@@ -446,3 +446,6 @@ html.intro-ready body::after { display: none; }
 .has-glass [data-glass-ready].theme:hover { transform: none; }
 .has-glass [data-glass-ready].theme:hover svg { transform: rotate(-15deg); }
 .has-glass .chip[data-glass="tinted"]:not(.on) { background: var(--alt); }
+/* Şeffaf cam çizilince yazı rengi camın tonuna göre: hover'daki ters renk (ghost) camla birlikte kaybolmasın */
+.has-glass .pill[data-glass-ready][data-glass-tone="dark"] { color: #F4F2ED; }
+.has-glass .pill[data-glass-ready][data-glass-tone="light"] { color: #111110; }
