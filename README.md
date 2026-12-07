@@ -16,6 +16,16 @@ Herhangi bir derleme adımı yok; düz HTML, CSS ve JavaScript. Vercel'e bağlan
 - `img/` — WebP formatında çalışma görselleri
 - `3d/nexus-x/` — Nexus-X kutusu ve şişesinin etkileşimli 3D mockup'ı (Three.js). Konsept Evren sayfasına iframe ile gömülü; `?lang=en` İngilizce etiketleri açar. Dokular `3d/nexus-x/tex/` içinde, baskı PDF'lerinden kırpıldı
 
+## Liquid Glass
+
+Butonlar, dil/tema düğmeleri ve kategori çipleri [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT, Bilal Abdullah Gürşen) ile WebGL2 cam olarak çiziliyor. Bir öğeye `data-glass` (şeffaf) ya da `data-glass="tinted"` (kendi arka plan rengiyle) eklemek yeterli; ayarlar için `liquid-glass/src/entry.tsx` başındaki notlara bak. WebGL2 yoksa öğeler normal CSS görünümünde kalır.
+
+`/liquid-glass.js` derlenmiş dosyadır. Kaynağı değiştirirsen yeniden derle:
+
+```bash
+cd liquid-glass && npm install && npm run build
+```
+
 ## Lokal önizleme
 
 ```bash
