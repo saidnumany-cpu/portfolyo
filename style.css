@@ -440,3 +440,9 @@ html.intro-ready body::after { display: none; }
 .m3d figcaption a { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 700px) { .m3d iframe { aspect-ratio: 4 / 5; } }
 .p-vis.dzc figure.card img { max-height: 520px; box-shadow: 0 10px 28px var(--shadow); }
+
+/* Liquid Glass (liquid-glass.js) — cam çizilince hareketi yaylar yapar; CSS'teki kaydırma/döndürme kapanır */
+.has-glass [data-glass-ready].pill:hover { transform: none; }
+.has-glass [data-glass-ready].theme:hover { transform: none; }
+.has-glass [data-glass-ready].theme:hover svg { transform: rotate(-15deg); }
+.has-glass .chip[data-glass="tinted"]:not(.on) { background: var(--alt); }
