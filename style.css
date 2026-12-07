@@ -446,3 +446,6 @@ html.intro-ready body::after { display: none; }
 .has-glass [data-glass-ready].theme:hover { transform: none; }
 .has-glass [data-glass-ready].theme:hover svg { transform: rotate(-15deg); }
 .has-glass .chip[data-glass="tinted"]:not(.on) { background: var(--alt); }
+/* Cam çizilince ghost butonun hover'daki ters rengi kapanır: arka plan camda kaldığı için yazı temanın yazı renginde kalır */
+.has-glass .pill.ghost[data-glass-ready]:hover { color: var(--ink); }
+.has-glass .pill.ghost.light[data-glass-ready]:hover { color: var(--onDark); }
