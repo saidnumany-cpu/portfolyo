@@ -23,6 +23,21 @@
     {
       "source": "/stabilizasyon-testi/:path*",
       "destination": "https://stabilizasyon-testi.vercel.app/:path*"
+    },
+    {
+      "source": "/abonelik-takibi/",
+      "destination": "https://abonelik-takibi.vercel.app/"
+    },
+    {
+      "source": "/abonelik-takibi/:path*",
+      "destination": "https://abonelik-takibi.vercel.app/:path*"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/abonelik-takibi",
+      "destination": "/abonelik-takibi/",
+      "permanent": true
     }
   ]
 }
