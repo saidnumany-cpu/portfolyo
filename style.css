@@ -119,6 +119,7 @@ h1, h2, h3 { font-family: var(--disp); font-weight: 600; letter-spacing: -0.03em
 .p-vis.grid4 img { aspect-ratio: 1; object-fit: cover; width: 100%; }
 .p-vis.cards { grid-template-columns: 1fr; justify-items: center; }
 .p-vis.cards figure { max-width: 620px; width: 100%; }
+.p-vis.cards figure.a4 { max-width: 420px; }
 .p-vis.cards img, .p-vis.grid4 img, .p-vis.poster img, .p-vis.two img, .p-vis.tipo img, .p-vis.newmedia img, .p-vis.tall img { box-shadow: 0 10px 28px var(--shadow); }
 .p-vis.newmedia { grid-template-columns: .68fr 1.32fr; }
 .p-vis.tipo { grid-template-columns: .62fr 1.38fr; }
