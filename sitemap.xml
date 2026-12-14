@@ -239,6 +239,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.voidbysaid.studio/calismalar/tipogram"/>
   </url>
   <url>
+    <loc>https://www.voidbysaid.studio/calismalar/yapay-zeka</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://www.voidbysaid.studio/calismalar/yapay-zeka"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.voidbysaid.studio/en/calismalar/yapay-zeka"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.voidbysaid.studio/calismalar/yapay-zeka"/>
+  </url>
+  <url>
+    <loc>https://www.voidbysaid.studio/en/calismalar/yapay-zeka</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://www.voidbysaid.studio/calismalar/yapay-zeka"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.voidbysaid.studio/en/calismalar/yapay-zeka"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.voidbysaid.studio/calismalar/yapay-zeka"/>
+  </url>
+  <url>
     <loc>https://www.voidbysaid.studio/sergiler/3-nokta</loc>
     <lastmod>2026-11-22</lastmod>
     <xhtml:link rel="alternate" hreflang="tr" href="https://www.voidbysaid.studio/sergiler/3-nokta"/>
