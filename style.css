@@ -452,3 +452,9 @@ html.intro-ready body::after { display: none; }
 /* Cam çizilince ghost butonun hover'daki ters rengi kapanır: arka plan camda kaldığı için yazı temanın yazı renginde kalır */
 .has-glass .pill.ghost[data-glass-ready]:hover { color: var(--ink); }
 .has-glass .pill.ghost.light[data-glass-ready]:hover { color: var(--onDark); }
+
+/* Yapay zeka sayfası — gömülü video */
+.p-vis.ai { align-items: start; }
+.p-vis .vembed { grid-column: 1 / -1; }
+.vframe { position: relative; aspect-ratio: 16 / 9; background: #111214; border-radius: 4px; overflow: hidden; box-shadow: 0 10px 28px var(--shadow); }
+.vframe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
