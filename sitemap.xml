@@ -85,6 +85,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.voidbysaid.studio/calismalar/type-specimen"/>
   </url>
   <url>
+    <loc>https://www.voidbysaid.studio/calismalar/paralel-hatlar</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://www.voidbysaid.studio/calismalar/paralel-hatlar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.voidbysaid.studio/en/calismalar/paralel-hatlar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.voidbysaid.studio/calismalar/paralel-hatlar"/>
+  </url>
+  <url>
+    <loc>https://www.voidbysaid.studio/en/calismalar/paralel-hatlar</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://www.voidbysaid.studio/calismalar/paralel-hatlar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.voidbysaid.studio/en/calismalar/paralel-hatlar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.voidbysaid.studio/calismalar/paralel-hatlar"/>
+  </url>
+  <url>
     <loc>https://www.voidbysaid.studio/calismalar/dzc-81</loc>
     <lastmod>2026-11-25</lastmod>
     <xhtml:link rel="alternate" hreflang="tr" href="https://www.voidbysaid.studio/calismalar/dzc-81"/>

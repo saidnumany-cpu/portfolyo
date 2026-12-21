@@ -458,3 +458,7 @@ html.intro-ready body::after { display: none; }
 .p-vis .vembed { grid-column: 1 / -1; }
 .vframe { position: relative; aspect-ratio: 16 / 9; background: #111214; border-radius: 4px; overflow: hidden; box-shadow: 0 10px 28px var(--shadow); }
 .vframe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* Paralel Hatlar — telefon ekran görüntüleri */
+.p-vis.ph figure.card { text-align: center; }
+.p-vis.ph figure.card img { width: auto; max-width: 100%; height: auto; margin-inline: auto; border-radius: 14px; }
